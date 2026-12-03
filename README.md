@@ -7,6 +7,7 @@ Personal configs for Hyprland, fish, kitty, and more.
 | Config | What |
 |---|---|
 | `hypr/` | Hyprland keybinds, monitors, env, animations |
+| `system/` | ExpressVPN API proxy + boot ordering |
 | `fish/` | Shell config & aliases |
 | `kitty/` | Terminal theme |
 | `foot/` | Terminal (Wayland) theme |
