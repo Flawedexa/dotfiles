@@ -17,8 +17,8 @@ hl.bind("SUPER + space", hl.dsp.exec_cmd("wofi --show drun"))
 
 -- Session
 hl.bind(kbSession, hl.dsp.exec_cmd("loginctl lock-session"))
-hl.bind(kbLock, hl.dsp.exec_cmd("/home/flawed/dotfiles/hypr/scripts/hyprlock.sh"))
-hl.bind(kbRestoreLock, hl.dsp.exec_cmd("/home/flawed/dotfiles/hypr/scripts/hyprlock.sh"), { locked = true })
+hl.bind(kbLock, hl.dsp.exec_cmd("/home/flawed/dotfiles/hypr/scripts/lock.sh"))
+hl.bind(kbRestoreLock, hl.dsp.exec_cmd("/home/flawed/dotfiles/hypr/scripts/lock.sh"), { locked = true })
 
 -- Brightness
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +10%"), { locked = true })
@@ -40,8 +40,8 @@ hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region"))
 hl.bind("SUPER + SHIFT + ALT + S", hl.dsp.exec_cmd("hyprshot -m region --freeze"))
 
 -- Clipboard
-hl.bind("SUPER + V", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
-hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("cliphist list | wofi --dmenu -p \"History\" | cliphist decode | wl-copy"))
+hl.bind("SUPER + V", hl.dsp.exec_cmd("qs ipc -p \"$HOME/.config/Flawed-Shell\" call clipboard toggle"))
+hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("qs ipc -p \"$HOME/.config/Flawed-Shell\" call clipboard toggle"))
 hl.bind("CTRL + SHIFT + ALT + V", hl.dsp.exec_cmd("sleep 0.5s && ydotool type -d 1 \"$(cliphist list | head -1 | cliphist decode)\""), { locked = true })
 
 -- Emoji picker
@@ -56,6 +56,7 @@ hl.bind(kbToggleSpecialWs, hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-steam.
 hl.bind(kbSystemMonitor, hl.dsp.workspace.toggle_special("sysmon"))
 hl.bind(kbMusic, hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-spotify.fish"))
 hl.bind(kbCommunication, hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-discord.fish"))
+hl.bind(kbBrave, hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-brave.fish"))
 hl.bind(kbTodo, hl.dsp.workspace.toggle_special("todo"))
 
 -- Apps
