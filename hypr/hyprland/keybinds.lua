@@ -13,7 +13,8 @@ local function wsGroupTarget(keyNum, isGroup)
 end
 
 -- Launcher
-hl.bind("SUPER + space", hl.dsp.exec_cmd("wofi --show drun"))
+hl.bind("SUPER + space", hl.dsp.exec_cmd("qs ipc -p \"$HOME/.config/Flawed-Shell\" call launcher toggle || wofi --show drun"))
+hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs ipc -p \"$HOME/.config/Flawed-Shell\" call cheatsheet toggle"))
 
 -- Session
 hl.bind(kbSession, hl.dsp.exec_cmd("loginctl lock-session"))
