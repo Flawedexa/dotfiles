@@ -2,12 +2,17 @@
 -- Lua wins over .conf; the old .conf files are kept as rollback.
 
 require("scheme.current")
+
+-- Flawed-Shell writes the wallpaper-derived scheme and border colours here.
+-- The scheme is loaded after scheme.current so it overrides it when present,
+-- and before variables so derived values (shadow, borders) use the palette.
+-- Both loads are guarded so a fresh install still boots from current.lua.
+local __flawed_cache = os.getenv("XDG_CACHE_HOME") or ((os.getenv("HOME") or "") .. "/.cache")
+pcall(function() dofile(__flawed_cache .. "/Flawed-Shell/hypr-scheme.lua") end)
+
 require("variables")
 
--- Flawed-Shell writes the wallpaper-tinted border colours here; load
--- them after variables so they win when present, but still boot when
--- the shell has never generated a palette.
-local __flawed_cache = os.getenv("XDG_CACHE_HOME") or ((os.getenv("HOME") or "") .. "/.cache")
+-- Border overrides win over variables' scheme-derived defaults.
 pcall(function() dofile(__flawed_cache .. "/Flawed-Shell/hypr-borders.lua") end)
 
 -- Monitors
