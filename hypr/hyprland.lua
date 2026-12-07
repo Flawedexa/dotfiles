@@ -4,6 +4,12 @@
 require("scheme.current")
 require("variables")
 
+-- Flawed-Shell writes the wallpaper-tinted border colours here; load
+-- them after variables so they win when present, but still boot when
+-- the shell has never generated a palette.
+local __flawed_cache = os.getenv("XDG_CACHE_HOME") or ((os.getenv("HOME") or "") .. "/.cache")
+pcall(function() dofile(__flawed_cache .. "/Flawed-Shell/hypr-borders.lua") end)
+
 -- Monitors
 hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "0x0", scale = "1.33" })
 
