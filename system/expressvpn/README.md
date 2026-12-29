@@ -12,9 +12,12 @@ This workaround:
 3. keeps a `local 127.0.0.1` route on the current `tun*`/`wg*` device so the
    daemon's socket lands on the proxy instead of inside the tunnel.
 
-`evapi-frag.service` starts the proxy, and the `expressvpn-service` drop-in
-makes it wait for the proxy at boot so the first API call doesn't get
-`Connection refused`.
+`evapi-frag.service` waits for an actual NetworkManager connection
+(`nm-online -q`) before starting the proxy, and the `expressvpn-service`
+drop-in makes the daemon wait for the proxy at boot. The proxy also retries
+upstream connects for 25 seconds, so a slow DHCP/iwd bring-up cannot reset the
+daemon's first credential refresh (which otherwise leaves the SDK returning
+`InvalidInputParameters` until its 5-minute retry).
 
 ## Install
 

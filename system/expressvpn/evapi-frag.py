@@ -6,6 +6,8 @@ import os, socket, threading, json, urllib.request, time, subprocess
 HOST = "www.expressapisv2.net"
 LISTEN = ("127.0.0.1", 443)
 FALLBACK = ["3.220.254.12", "3.211.229.28", "3.221.81.186", "3.209.45.230"]
+CONNECT_RETRY_SECONDS = 25
+RETRY_DELAY = 0.5
 _cache = {"ips": [], "ts": 0.0}
 
 
@@ -80,22 +82,45 @@ def resolve():
 
 
 def connect_upstream():
+    """Connect to the API, retrying while the uplink is still coming up.
+
+    At boot the proxy can start before wlan0 has an address. Closing the
+    client immediately makes the ExpressVPN daemon see a connection reset
+    during its first credential refresh, which leaves the SDK unable to
+    initialise its location caches until its own 5-minute retry. Holding the
+    connection briefly lets the first refresh succeed once DHCP settles.
+    """
+    deadline = time.monotonic() + CONNECT_RETRY_SECONDS
     last = None
-    for ip in resolve():
-        try:
+    warned = False
+    while True:
+        for ip in resolve():
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.settimeout(8)
-            # Keep API traffic on the physical link even when a tunnel owns the
-            # default route, so reconnects never depend on the VPN itself.
             try:
-                s.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, b"wlan0")
-            except Exception:
-                pass
-            s.connect((ip, 443))
-            return s
-        except Exception as e:
-            last = e
-    raise last or OSError("no upstream")
+                s.settimeout(8)
+                # Keep API traffic on the physical link even when a tunnel owns
+                # the default route, so reconnects never depend on the VPN
+                # itself.
+                try:
+                    s.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE,
+                                 b"wlan0")
+                except Exception:
+                    pass
+                s.connect((ip, 443))
+                return s
+            except Exception as e:
+                last = e
+                try:
+                    s.close()
+                except Exception:
+                    pass
+        if time.monotonic() >= deadline:
+            raise last or OSError("no upstream")
+        if not warned:
+            print("upstream connect failed: %r; retrying" % (last,),
+                  flush=True)
+            warned = True
+        time.sleep(RETRY_DELAY)
 
 
 def pipe(src, dst, fragment=False):

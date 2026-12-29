@@ -4,6 +4,11 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
+# network-online.target can be reached before wlan0 finishes activating
+# (NetworkManager logs startup complete before iwd registers the device).
+# Wait for an actual connection here; expressvpn-service is ordered after
+# this unit, and the proxy itself also retries upstream connects.
+ExecStartPre=-/usr/bin/nm-online -q -t 30
 ExecStart=/usr/bin/python3 /usr/local/bin/evapi-frag.py
 Restart=always
 RestartSec=2
